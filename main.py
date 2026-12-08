@@ -20,19 +20,27 @@ TEXT = LINE + "\n"
 
 
 def validate(text: str) -> None:
+    # The gate accepts UTF-8 text of 1 to 280 characters, and the brief
+    # asks for exactly one sentence, so both facts are checked here.
     stripped = text.strip()
-    if len(stripped) < 1 or len(stripped) > 280:
-        raise ValueError("diary line must fit the 1..280 character gate")
-    if stripped.count(".") != 1 or not stripped.endswith("."):
+    if not stripped:
+        raise ValueError("diary entry must not be blank")
+    if len(stripped) > 280:
+        raise ValueError("diary line exceeds the 280 character gate")
+    sentence_marks = sum(stripped.count(mark) for mark in ".!?")
+    if sentence_marks != 1 or not stripped.endswith("."):
         raise ValueError("diary entry must be exactly one sentence")
 
 
 def main() -> None:
     validate(TEXT)
-    target_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    out_name = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    target_dir = Path(out_name)
     target_dir.mkdir(parents=True, exist_ok=True)
     payload = TEXT.encode("utf-8")
-    (target_dir / "entry.txt").write_bytes(payload)
+    entry_path = target_dir / "entry.txt"
+    entry_path.write_bytes(payload)
+    print(f"wrote {len(payload)} bytes to {entry_path}")
 
 
 if __name__ == "__main__":
