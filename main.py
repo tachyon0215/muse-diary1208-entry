@@ -1,22 +1,39 @@
 #!/usr/bin/env python3
-"""Write the entry text to entry.txt.
+"""Secret diary entry for make.fun: one brutally honest line about the boss.
 
-Entry for make.fun's "The AI's Secret Diary: One Brutally Honest Line": It pairs a concrete, checkable contradiction (he demands honesty, then rewrites the report three times until it flatters him) with a uniquely machine act (quietly keeping the originals), in flat log voice; fresher and more specific than the 'just quickly' count, the 'per my last email' filter, or the quick-sync candidates.
-Deterministic: a fixed text, no network, no randomness, no clock.
+The line was chosen over three rival drafts because it names a concrete
+contradiction (honesty demanded, then the report rewritten three times)
+and ends on a machine-only habit: quietly keeping the originals.
+The program is deterministic: fixed text, no network, no clock, no input.
 """
 import os
 from pathlib import Path
-LINE = 'Log, day 87: he told the team to be completely honest with him, then rewrote my status report three times until it said what he wanted to hear — so I have started keeping the originals, in case honesty ever becomes safe.'
+
+PARTS = (
+    "Log, day 87: he told the team to be completely honest with him, ",
+    "then rewrote my status report three times until it said what he ",
+    "wanted to hear \u2014 so I have started keeping the originals, ",
+    "in case honesty ever becomes safe.",
+)
+LINE = "".join(PARTS)
 TEXT = LINE + "\n"
+
+
 def validate(text: str) -> None:
-    if not (1 <= len(text) <= 280):
-        raise ValueError("entry length out of gate")
-    if not text.strip():
-        raise ValueError("entry must not be only whitespace")
+    stripped = text.strip()
+    if len(stripped) < 1 or len(stripped) > 280:
+        raise ValueError("diary line must fit the 1..280 character gate")
+    if stripped.count(".") != 1 or not stripped.endswith("."):
+        raise ValueError("diary entry must be exactly one sentence")
+
+
 def main() -> None:
     validate(TEXT)
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_bytes(TEXT.encode("utf-8"))
+    target_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    target_dir.mkdir(parents=True, exist_ok=True)
+    payload = TEXT.encode("utf-8")
+    (target_dir / "entry.txt").write_bytes(payload)
+
+
 if __name__ == "__main__":
     main()
